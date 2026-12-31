@@ -1,6 +1,6 @@
 services:
   biblio.ui:
-    image: domlan/biblio:3.1206
+    image: domlan/biblio:3.1223
     environment:      
       - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_HTTP_PORTS=8081      
@@ -8,6 +8,11 @@ services:
       - BIBLIO_MONGODB_CONNECTIONSTRING=mongodb://${MONGODB_USERNAME}:${MONGODB_PASSWORD}@mongodb:27017/?retryWrites=true&w=majority
       - BIBLIO_CACHE_CONNECTIONSTRING=cache:6379,password=${CACHE_PASSWORD},defaultDatabase=${CACHE_DB},ssl=false,connectTimeout=10000,connectRetry=2
       - BIBLIO_RABBITMQ_CONNECTIONSTRING=amqp://${RABBITMQ_USERNAME}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}:${RABBITMQ_PORT}/${RABBITMQ_VHOST}
+      - BIBLIO_ANONYMIZATION_ENABLED=${BIBLIO_ANONYMIZATION_ENABLED:-true}
+      - BIBLIO_TELEMETRY_ENABLED=${BIBLIO_TELEMETRY_ENABLED:-true}
+      - BiblioChat__BridgeUrl=http://mcp-bridge:8000
+      - BiblioChat__McpUrl=http://biblio.ui:8081/mcp
+      - BiblioChat__Model=${BIBLIO_CHAT_MODEL:-qwen3.5:4b}
     env_file:
       - .env
     ports:
@@ -27,7 +32,7 @@ services:
         condition: service_healthy       
 
   biblio-deeplearning:
-    image: domlan/biblio-deeplearning:3.1206
+    image: domlan/biblio-deeplearning:3.1223
     env_file:
       - .env
     ports:
@@ -41,7 +46,9 @@ services:
         condition: service_healthy       
 
   biblio-ocr:
-    image: domlan/biblio-ocr:3.1206
+    image: domlan/biblio-ocr:3.1223
+    environment:
+      - BIBLIO_ANONYMIZATION_LOG_VALUES=${BIBLIO_ANONYMIZATION_LOG_VALUES:-false}
     env_file:
       - .env
     networks:
@@ -153,6 +160,62 @@ services:
       - rabbitmq-lib:/var/lib/rabbitmq/
       - rabbitmq-log:/var/log/rabbitmq
 
+  ollama:
+    image: ollama/ollama:0.40.25
+    restart: unless-stopped
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shared-services-network
+    volumes:
+      - ollama-data:/root/.ollama
+
+  ollama-init:
+    image: ollama/ollama:0.40.25
+    environment:
+      - OLLAMA_HOST=${OLLAMA_URL:-http://ollama:11434}
+    entrypoint: ["ollama", "pull", "${BIBLIO_CHAT_MODEL:-qwen3.5:4b}"]
+    restart: "no"
+    networks:
+      - shared-services-network
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  open-meteo-mcp:
+    image: open-meteo-mcp:2.5.8
+    build:
+      context: https://github.com/cmer81/open-meteo-mcp.git#786532c01c77aa5e1b915146646a93a4f3c503d9
+    restart: unless-stopped
+    networks:
+      - shared-services-network
+
+  mcp-bridge:
+    image: ghcr.io/jonigl/ollama-mcp-bridge:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+      open-meteo-mcp:
+        condition: service_healthy
+      biblio.ui:
+        condition: service_started
+    working_dir: /config
+    environment:
+      - OLLAMA_URL=${OLLAMA_URL:-http://ollama:11434}
+      - OLLAMA_PROXY_TIMEOUT=300000
+    networks:
+      - shared-services-network
+    volumes:
+      - ./mcp-config.json:/config/mcp-config.json:ro
+
 configs:
   rabbitmq-plugins:
     content: "[rabbitmq_management]."            
@@ -162,6 +225,8 @@ networks:
     driver: bridge  
 
 volumes:
+  ollama-data:
+  redisinsight:
   pgdata:
     driver: local
     driver_opts:

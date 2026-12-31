@@ -15,8 +15,6 @@ cd biblio-public
 
 Review `.env`: set your own credentials and paths, including the PostgreSQL, MongoDB, Redis, RabbitMQ and temporary-data directories. Create all directories referenced by the `PATH_BIBLIO_*` variables and ensure they are accessible to the containers. Do not commit credentials.
 
-The supplied Compose files reference an undeclared `redisinsight` volume. Before starting, add `redisinsight: {}` under `volumes:` in the file you use.
-
 Start the services:
 
 ```bash
@@ -24,6 +22,17 @@ docker compose up -d
 ```
 
 Open `http://<server-ip>:53478`. Use `docker compose logs -f` to follow startup. For HTTPS, configure TLS termination on a reverse proxy or load balancer.
+
+## Chat assistant and MCP
+
+`docker-compose.yml` also starts Ollama, [ollama-mcp-bridge](https://github.com/jonigl/ollama-mcp-bridge) and [open-meteo-mcp](https://github.com/cmer81/open-meteo-mcp). The bridge reads its MCP servers from `mcp-config.json`. The first startup builds open-meteo-mcp from source and downloads the chat model, so it needs internet access and can take a while.
+
+Optional `.env` variables:
+
+- `BIBLIO_CHAT_MODEL`: Ollama model used by the chat (default `qwen3.5:4b`).
+- `OLLAMA_URL`: use an existing Ollama server instead of the bundled one (default `http://ollama:11434`), for example `http://host.docker.internal:11434` with Docker Desktop.
+
+Biblio's MCP endpoint is `http://<server-ip>:53478/mcp`. It is **unauthenticated**: do not expose Biblio to untrusted networks. The bridge is published only on `127.0.0.1:8000`.
 
 ## Saved searches
 
@@ -66,7 +75,17 @@ PDF pages are rendered with PDFium and JPEG thumbnails encoded with SkiaSharp. E
 
 ## Docker Swarm
 
-`stack-compose.yml` is a Docker Swarm stack example. Before deploying, review its settings and replace its example credentials with your own; restrict access to exposed service ports. Prepare shared storage mounted at the same paths on the worker nodes, including the RabbitMQ plugin configuration file referenced by the stack. Configure `.env` for the services and deploy:
+`stack-compose.yml` is a Docker Swarm stack example. Before deploying, review its settings and replace its example credentials with your own; restrict access to exposed service ports. Prepare shared storage mounted at the same paths on the worker nodes, including the RabbitMQ plugin configuration file referenced by the stack. Configure `.env` for the services.
+
+For the chat assistant, also create `/mnt/swarm-volumes/ollama` and build open-meteo-mcp on every worker, because Swarm does not build images:
+
+```bash
+docker build -t open-meteo-mcp:2.5.8 https://github.com/cmer81/open-meteo-mcp.git#786532c01c77aa5e1b915146646a93a4f3c503d9
+```
+
+The stack distributes `mcp-config.json` as a Swarm config and does not publish the bridge port. `docker stack deploy` does not read `.env` to substitute variables in the stack file: to change `BIBLIO_CHAT_MODEL` or `OLLAMA_URL`, export them in the shell before deploying.
+
+Then deploy:
 
 ```bash
 docker stack deploy -c stack-compose.yml biblio

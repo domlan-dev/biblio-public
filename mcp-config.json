@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "biblio": {
+      "url": "http://biblio.ui:8081/mcp"
+    },
+    "open-meteo": {
+      "url": "http://open-meteo-mcp:3000/mcp",
+      "toolFilter": {
+        "mode": "include",
+        "tools": [
+          "geocoding",
+          "weather_forecast"
+        ]
+      }
+    }
+  }
+}

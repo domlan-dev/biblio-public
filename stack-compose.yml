@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   biblio-ui:
-    image: domlan/biblio:3.1206
+    image: domlan/biblio:3.1223
     environment:
       - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_HTTP_PORTS=8081
@@ -10,12 +10,17 @@ services:
       - BIBLIO_MONGODB_CONNECTIONSTRING=mongodb://root:Hh5Ad2Nvmp4EVRu@mongodb:27017/?retryWrites=true&w=majority
       - BIBLIO_CACHE_CONNECTIONSTRING=cache:6379,password=jYt1UYmv0GGtaTu,defaultDatabase=12,ssl=false,connectTimeout=1000,connectRetry=2
       - BIBLIO_RABBITMQ_CONNECTIONSTRING=amqp://usrqueuermq:E773i4KG8gJFU@rabbitmq:5672/vhost
+      - BiblioChat__BridgeUrl=http://mcp-bridge:8000
+      - BiblioChat__McpUrl=http://biblio-ui:8081/mcp
+      - BiblioChat__Model=${BIBLIO_CHAT_MODEL:-qwen3.5:4b}
     env_file:
       - .env
     ports:
       - 53478:8081
     networks:
-      - shared-services-network
+      shared-services-network:
+        aliases:
+          - biblio.ui
     volumes:
       - shared-temp:/tmp
     deploy:
@@ -27,7 +32,7 @@ services:
       - mongodb
 
   biblio-deeplearning:
-    image: domlan/biblio-deeplearning:3.1206
+    image: domlan/biblio-deeplearning:3.1223
     env_file:
       - .env
     ports:
@@ -44,7 +49,7 @@ services:
       - postgres
 
   biblio-ocr:
-    image: domlan/biblio-ocr:3.1206
+    image: domlan/biblio-ocr:3.1223
     env_file:
       - .env
     networks:
@@ -169,12 +174,82 @@ services:
         constraints:
           - node.role == worker
 
+  ollama:
+    image: ollama/ollama:0.40.25
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h
+    networks:
+      - shared-services-network
+    volumes:
+      - ollama-data:/root/.ollama
+    deploy:
+      placement:
+        constraints:
+          - node.role == worker
+
+  ollama-init:
+    image: ollama/ollama:0.40.25
+    environment:
+      - OLLAMA_HOST=${OLLAMA_URL:-http://ollama:11434}
+    entrypoint: ["ollama", "pull", "${BIBLIO_CHAT_MODEL:-qwen3.5:4b}"]
+    networks:
+      - shared-services-network
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == worker
+
+  # Swarm does not build images: build this one on every worker (see README).
+  open-meteo-mcp:
+    image: open-meteo-mcp:2.5.8
+    networks:
+      - shared-services-network
+    deploy:
+      placement:
+        constraints:
+          - node.role == worker
+
+  mcp-bridge:
+    image: ghcr.io/jonigl/ollama-mcp-bridge:latest
+    working_dir: /config
+    environment:
+      - OLLAMA_URL=${OLLAMA_URL:-http://ollama:11434}
+      - OLLAMA_PROXY_TIMEOUT=300000
+    networks:
+      - shared-services-network
+    configs:
+      - source: mcp-config
+        target: /config/mcp-config.json
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 10s
+      placement:
+        constraints:
+          - node.role == worker
+
 networks:
   shared-services-network:
     driver: overlay
     attachable: true
 
+configs:
+  mcp-config:
+    file: ./mcp-config.json
+
 volumes:
+  redisinsight:
+
+  ollama-data:
+    driver: local
+    driver_opts:
+      type: "none"
+      o: "bind"
+      device: "/mnt/swarm-volumes/ollama"
+
   pgdata:
     driver: local
     driver_opts:
