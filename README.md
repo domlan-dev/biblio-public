@@ -93,6 +93,10 @@ docker stack deploy -c stack-compose.yml biblio
 
 Kubernetes requires a separately adapted manifest; the Swarm file is not a Kubernetes manifest.
 
+## Licence
+
+Biblio is proprietary software, for personal use only. Modification and distribution for profit are not permitted. See [LICENSE](LICENSE) and the [full text](https://www.domlan.it/license). Third-party products remain subject to their own licences.
+
 ## Issues and suggestions
 
 Report issues or suggestions in the [public issue tracker](https://github.com/domlan-dev/biblio-public/issues).

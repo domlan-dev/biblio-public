@@ -1,21 +1,48 @@
-MIT License
+Biblio - Proprietary licence / Licenza proprietaria
 
-Copyright (c) 2024 Domenico Langone
+Copyright (c) 2024-2027 Domenico Langone. All rights reserved. / Tutti i diritti riservati.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Full text / Testo completo: https://www.domlan.it/license
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+ENGLISH
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Biblio is an intellectual work created by a single developer. It is not open
+source. This repository is published only so that Biblio can be installed and
+used.
+
+1. You may download, install and use Biblio, and adjust the values of its
+   configuration files for your own installation, for personal use only.
+2. You may not modify, adapt, decompile, disassemble or create derivative works
+   of Biblio, except where mandatory law permits.
+3. You may not copy or distribute Biblio, in whole or in part, for profit. You
+   may not sell, rent, sublicense or include it in commercial products or
+   services.
+4. You may not remove or alter the notices about the author and this licence.
+5. Any other use requires the author's written permission.
+
+Third-party products remain subject to their own licences, which this licence
+does not limit. Biblio is provided "as is", without warranty of any kind. It
+may contain errors, and the results of its AI assistant must be checked by the
+user.
+
+ITALIANO
+
+Biblio è un'opera dell'ingegno realizzata da un singolo sviluppatore. Non è
+software open source. Questo repository è pubblicato solo per consentire
+l'installazione e l'uso di Biblio.
+
+1. È consentito scaricare, installare e usare Biblio, e adattare i valori dei
+   file di configurazione alla propria installazione, solo per uso personale.
+2. Non è consentito modificare, adattare, decompilare o disassemblare Biblio,
+   né crearne opere derivate, salvo quanto la legge consente inderogabilmente.
+3. Sono vietate la copia e la distribuzione di Biblio, in tutto o in parte, a
+   scopo di lucro. Non è consentito venderlo, noleggiarlo, concederlo in
+   sublicenza o includerlo in prodotti o servizi commerciali.
+4. Non è consentito rimuovere o alterare le indicazioni sull'autore e su
+   questa licenza.
+5. Ogni altro uso richiede l'autorizzazione scritta dell'autore.
+
+I prodotti di terze parti restano soggetti alle proprie licenze, che questa
+licenza non limita. Biblio è fornito "così com'è", senza garanzie di alcun
+tipo. Può contenere errori, e i risultati dell'assistente AI devono essere
+controllati dall'utilizzatore.
